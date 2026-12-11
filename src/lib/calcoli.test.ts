@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { e1rm, puntiDaSerie, riepilogoSessione, valutaAndamento, type PuntoSessione } from './calcoli';
+import { e1rm, filtraEsercizi, puntiDaSerie, riepilogoSessione, valutaAndamento, type PuntoSessione } from './calcoli';
 
 const p = (data: string, valore: number, kg = valore): PuntoSessione => ({
   data, caricoMax: kg, e1rm: valore, volume: 0, ripTotali: valore, serie: 3,
@@ -56,4 +56,15 @@ describe('valutaAndamento', () => {
     expect(r.corpoLibero).toBe(true);
     expect(r.stato).toBe('progresso');
   });
+});
+
+describe('filtraEsercizi', () => {
+  const lista = [{ nome: 'Panca piana' }, { nome: 'Military press' }, { nome: 'Alzate laterali' }, { nome: 'Plank in avanti' }];
+  it('ignora maiuscole e accenti', () => {
+    expect(filtraEsercizi(lista, 'PANCA').map((e) => e.nome)).toEqual(['Panca piana']);
+    expect(filtraEsercizi([{ nome: 'Crunch àlto' }], 'alto')).toHaveLength(1);
+  });
+  it('cerca anche a metà nome', () => expect(filtraEsercizi(lista, 'press')).toHaveLength(1));
+  it('testo vuoto restituisce tutto', () => expect(filtraEsercizi(lista, '  ')).toEqual(lista));
+  it('nessuna corrispondenza', () => expect(filtraEsercizi(lista, 'stacco')).toEqual([]));
 });
