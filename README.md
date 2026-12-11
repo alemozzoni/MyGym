@@ -38,7 +38,7 @@ L'app è pubblicata su **GitHub Pages**: <https://alemozzoni.github.io/MyGym/>
 ## Struttura
 
 - `src/db/` – Firebase (`firebase.ts`), dati in tempo reale (`dati.tsx`), scritture (`repo.ts`), tipi, backup JSON, lettura dei dati locali v1 (`locale.ts`)
-- `src/lib/calcoli.ts` – 1RM stimato (Epley), volume, rilevamento progresso/stallo/calo
+- `src/lib/calcoli.ts` – 1RM stimato (Epley), volume, progresso/stallo/calo sul carico max, ricerca esercizi
 - `src/lib/modello.ts`, `dieta.ts`, `migrazione.ts` – logica pura (ultime prestazioni, totali macro, conversione dei dati locali)
 - `src/lib/promemoria.ts` – bozze degli allenamenti (localStorage)
 - `src/features/` – accesso, schede, calendario/sessioni, progressi, diete, impostazioni

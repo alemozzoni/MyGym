@@ -142,7 +142,7 @@ export default function Progressi() {
   const pr = record(punti);
   const metrica: Metrica = andamento.corpoLibero
     ? "ripTotali"
-    : (metricaScelta ?? "e1rm");
+    : (metricaScelta ?? "caricoMax");
 
   // sessioni per settimana nelle ultime 8 settimane
   const frequenza = useMemo(() => {
@@ -267,7 +267,7 @@ export default function Progressi() {
             <div className="muted">
               {andamento.stato === "dati-insufficienti"
                 ? `Servono almeno 4 sessioni (ne hai ${punti.length}).`
-                : `${percento} di ${andamento.corpoLibero ? "ripetizioni totali" : "1RM stimato"} nelle ultime sessioni rispetto alle precedenti.`}
+                : `${percento} di ${andamento.corpoLibero ? "ripetizioni totali" : "carico max"} nelle ultime sessioni rispetto alle precedenti.`}
             </div>
           </div>
         </div>

@@ -84,7 +84,7 @@ export function puntiDaSerie(
 
 /**
  * Confronta la media delle ultime `finestra` sessioni con le `finestra` precedenti.
- * Usa l'1RM stimato; per esercizi a corpo libero (kg = 0) usa le ripetizioni totali.
+ * Usa il carico massimo; per esercizi a corpo libero (kg = 0) usa le ripetizioni totali.
  */
 export function valutaAndamento(
   punti: PuntoSessione[],
@@ -92,7 +92,7 @@ export function valutaAndamento(
   soglia = 0.02,
 ) {
   const corpoLibero = punti.every((p) => p.caricoMax === 0);
-  const metrica = (p: PuntoSessione) => (corpoLibero ? p.ripTotali : p.e1rm);
+  const metrica = (p: PuntoSessione) => (corpoLibero ? p.ripTotali : p.caricoMax);
   if (punti.length < 4)
     return { stato: "dati-insufficienti" as Stato, variazione: 0, corpoLibero };
 

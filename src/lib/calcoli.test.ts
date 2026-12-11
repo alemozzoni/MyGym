@@ -50,6 +50,11 @@ describe('valutaAndamento', () => {
     const punti = [110, 110, 110, 100, 98, 97].map((v, i) => p(`2026-01-0${i + 1}`, v));
     expect(valutaAndamento(punti).stato).toBe('calo');
   });
+  it('usa il carico max, non l\'1RM stimato', () => {
+    // 1RM in crescita (più ripetizioni) ma carico fermo a 100 kg: stallo
+    const punti = [100, 101, 103, 106, 109, 112].map((v, i) => p(`2026-01-0${i + 1}`, v, 100));
+    expect(valutaAndamento(punti).stato).toBe('stallo');
+  });
   it('corpo libero usa le ripetizioni', () => {
     const punti = [20, 20, 20, 25, 26, 27].map((v, i) => p(`2026-01-0${i + 1}`, v, 0));
     const r = valutaAndamento(punti);
