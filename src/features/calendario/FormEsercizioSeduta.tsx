@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { Modale } from "../../components/Modale";
+import { RicercaEsercizio } from "../../components/RicercaEsercizio";
 import { useDati } from "../../db/dati";
 import type { Esercizio } from "../../db/tipi";
 import { nomiEsercizi } from "../../lib/modello";
@@ -28,7 +29,10 @@ export function FormEsercizioSeduta({
 
   // tutti i nomi già usati: stesso nome = stesso grafico nei Progressi
   const { schede, sessioni } = useDati()!;
-  const suggerimenti = nomiEsercizi(schede, sessioni);
+  const opzioni = useMemo(
+    () => nomiEsercizi(schede, sessioni).map((nome) => ({ nome })),
+    [schede, sessioni],
+  );
 
   const invia = (e: FormEvent) => {
     e.preventDefault();
@@ -39,21 +43,22 @@ export function FormEsercizioSeduta({
   return (
     <Modale titolo={titolo} onChiudi={onChiudi}>
       <form className="colonna" style={{ gap: 12 }} onSubmit={invia}>
-        <label className="campo">
-          Nome esercizio
-          <input
-            autoFocus
-            value={nome}
-            onChange={(e) => setNome(e.target.value)}
-            placeholder="Es. Croci ai cavi"
-            list="nomi-esercizi-seduta"
-          />
-          <datalist id="nomi-esercizi-seduta">
-            {suggerimenti.map((s) => (
-              <option key={s} value={s} />
-            ))}
-          </datalist>
-        </label>
+        {/* stesso nome = stesso grafico nei Progressi: un tocco su un nome già usato conferma subito */}
+        <RicercaEsercizio
+          etichetta="Nome esercizio"
+          segnaposto="Cerca o scrivi un nuovo esercizio"
+          autoFocus
+          inLinea
+          invioSceglieIlPrimo={false}
+          testo={nome}
+          onTesto={setNome}
+          opzioni={opzioni}
+          selezionato={iniziale}
+          onScegli={onNome}
+          vuoto={(t) =>
+            t.trim() ? `Nuovo esercizio: «${t.trim()}»` : "Nessun esercizio"
+          }
+        />
         <div className="griglia-2">
           <button type="button" className="btn" onClick={onChiudi}>
             Annulla

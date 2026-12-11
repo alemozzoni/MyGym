@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { Modale } from '../../components/Modale';
+import { RicercaEsercizio } from '../../components/RicercaEsercizio';
 import type { Esercizio } from '../../db/tipi';
 
 export type DatiEsercizio = Omit<Esercizio, 'id'>;
@@ -61,6 +62,7 @@ export function FormEsercizio({ iniziale, suggerimenti, onSalva, onChiudi }: {
   const [descrizione, setDescrizione] = useState(iniziale?.descrizione ?? '');
   const [serie, setSerie] = useState(String(iniziale?.serieTarget ?? 3));
   const [rip, setRip] = useState(iniziale?.ripTarget ?? '10');
+  const opzioni = useMemo(() => suggerimenti.map((nome) => ({ nome })), [suggerimenti]);
   const [recupero, setRecupero] = useState(iniziale?.recuperoSec ? String(iniziale.recuperoSec) : '90');
 
   const invia = (e: FormEvent) => {
@@ -78,12 +80,22 @@ export function FormEsercizio({ iniziale, suggerimenti, onSalva, onChiudi }: {
   return (
     <Modale titolo={iniziale ? 'Modifica esercizio' : 'Nuovo esercizio'} onChiudi={onChiudi}>
       <form className="colonna" style={{ gap: 12 }} onSubmit={invia}>
-        <label className="campo">Nome esercizio
-          <input autoFocus={!iniziale} value={nome} onChange={(e) => setNome(e.target.value)}
-            placeholder="Es. Panca piana bilanciere" list="nomi-esercizi" />
-          {/* suggerisce i nomi già usati: stesso nome = stesso grafico nei Progressi */}
-          <datalist id="nomi-esercizi">{suggerimenti.map((s) => <option key={s} value={s} />)}</datalist>
-        </label>
+        {/* suggerisce i nomi già usati: stesso nome = stesso grafico nei Progressi */}
+        <RicercaEsercizio
+          etichetta="Nome esercizio"
+          segnaposto="Es. Panca piana bilanciere"
+          autoFocus={!iniziale}
+          inLinea
+          invioSceglieIlPrimo={false}
+          testo={nome}
+          onTesto={setNome}
+          opzioni={opzioni}
+          selezionato={nome}
+          onScegli={setNome}
+          vuoto={(t) =>
+            t.trim() ? `Nuovo esercizio: «${t.trim()}»` : "Nessun esercizio"
+          }
+        />
         <div className="griglia-2" style={{ gridTemplateColumns: '1fr 1fr 1fr' }}>
           <label className="campo">Serie
             <input inputMode="numeric" value={serie} onChange={(e) => setSerie(e.target.value)} />
