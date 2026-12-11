@@ -16,6 +16,7 @@ import {
 import { useDati } from "../../db/dati";
 import { Header, Pagina } from "../../components/Layout";
 import {
+  filtraEsercizi,
   puntiDaSerie,
   record,
   valutaAndamento,
@@ -36,6 +37,9 @@ const METRICHE: Record<Metrica, { etichetta: string; unita: string }> = {
   volume: { etichetta: "Volume", unita: "kg" },
   ripTotali: { etichetta: "Ripetizioni", unita: "rip" },
 };
+
+// risultati mostrati al massimo nell'elenco della ricerca
+const MAX_RISULTATI = 8;
 
 const STATI: Record<
   Stato,
@@ -70,6 +74,8 @@ const STATI: Record<
 export default function Progressi() {
   const [params, setParams] = useSearchParams();
   const [metricaScelta, setMetrica] = useState<Metrica | null>(null);
+  const [ricerca, setRicerca] = useState("");
+  const [elencoAperto, setElencoAperto] = useState(false);
 
   // tutte le serie con la data della relativa sessione
   const { sessioni } = useDati()!;
@@ -111,6 +117,20 @@ export default function Progressi() {
   }, [righe]);
 
   const nome = params.get("es") ?? esercizi[0]?.nome ?? "";
+  const risultati = useMemo(
+    () => filtraEsercizi(esercizi, ricerca),
+    [esercizi, ricerca],
+  );
+
+  const chiudiRicerca = () => {
+    setRicerca("");
+    setElencoAperto(false);
+    (document.activeElement as HTMLElement | null)?.blur();
+  };
+  const scegli = (es: string) => {
+    setParams({ es }, { replace: true });
+    chiudiRicerca();
+  };
   const punti = useMemo(
     () =>
       puntiDaSerie(
@@ -173,21 +193,65 @@ export default function Progressi() {
     <>
       <Header titolo="Progressi" />
       <Pagina>
-        <label className="campo">
-          Esercizio
-          <select
-            value={nome}
-            onChange={(e) =>
-              setParams({ es: e.target.value }, { replace: true })
-            }
-          >
-            {esercizi.map((e) => (
-              <option key={e.nome} value={e.nome}>
-                {e.nome} ({e.sessioni.size})
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="ricerca-esercizi">
+          <label className="campo">
+            Esercizio
+            <input
+              type="search"
+              value={ricerca}
+              placeholder={nome || "Cerca esercizio…"}
+              aria-label="Cerca esercizio"
+              aria-expanded={elencoAperto}
+              aria-controls="risultati-esercizi"
+              autoComplete="off"
+              enterKeyHint="search"
+              onChange={(e) => {
+                setRicerca(e.target.value);
+                setElencoAperto(true);
+              }}
+              onFocus={() => setElencoAperto(true)}
+              // ritardo: lascia arrivare il tocco su un risultato prima di chiudere
+              onBlur={() => setTimeout(() => setElencoAperto(false), 150)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && risultati[0])
+                  scegli(risultati[0].nome);
+                if (e.key === "Escape") chiudiRicerca();
+              }}
+            />
+          </label>
+          {elencoAperto && (
+            <ul id="risultati-esercizi" className="risultati-esercizi card">
+              {risultati.length ? (
+                risultati.slice(0, MAX_RISULTATI).map((e) => (
+                  <li key={e.nome}>
+                    <button
+                      type="button"
+                      className={e.nome === nome ? "attivo" : ""}
+                      // evita che il campo perda il focus prima del tocco sul risultato
+                      onMouseDown={(ev) => ev.preventDefault()}
+                      onClick={() => scegli(e.nome)}
+                    >
+                      <span className="spazio">{e.nome}</span>
+                      <span className="muted piccolo">
+                        {e.sessioni.size}{" "}
+                        {e.sessioni.size === 1 ? "sessione" : "sessioni"}
+                      </span>
+                    </button>
+                  </li>
+                ))
+              ) : (
+                <li className="muted nessun-risultato">
+                  Nessun esercizio trovato
+                </li>
+              )}
+            </ul>
+          )}
+          {!elencoAperto && nome && (
+            <div className="muted piccolo">
+              Selezionato: <strong>{nome}</strong>
+            </div>
+          )}
+        </div>
 
         {/* Stato: icona + etichetta + testo, mai solo colore */}
         <div className="card stato">
@@ -322,7 +386,8 @@ export default function Progressi() {
             .slice(0, 15)
             .map((p, i) => {
               const serie = righe.serie.filter(
-                (s) => s.nomeEsercizio === nome && s.sessioneId === p.sessioneId,
+                (s) =>
+                  s.nomeEsercizio === nome && s.sessioneId === p.sessioneId,
               );
               return (
                 <div

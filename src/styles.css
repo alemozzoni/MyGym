@@ -557,3 +557,47 @@ label.campo > * {
   padding-top: calc(env(safe-area-inset-top) + 24px);
   max-width: 440px;
 }
+
+/* ===== Ricerca esercizi (Progressi) ===== */
+.ricerca-esercizi {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.risultati-esercizi {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: 60dvh;
+  overflow-y: auto;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.risultati-esercizi li + li {
+  border-top: 1px solid var(--bordo);
+}
+.risultati-esercizi button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  background: none;
+  border: 0;
+  color: var(--testo);
+  font: inherit;
+  text-align: left;
+}
+.risultati-esercizi button:active,
+.risultati-esercizi button.attivo {
+  background: var(--bg-3);
+}
+.risultati-esercizi .nessun-risultato {
+  padding: 12px 14px;
+}
