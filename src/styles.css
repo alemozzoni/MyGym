@@ -601,3 +601,10 @@ label.campo > * {
 .risultati-esercizi .nessun-risultato {
   padding: 12px 14px;
 }
+/* nei modali l'elenco resta nel flusso: non viene tagliato dallo scorrimento del foglio */
+.risultati-esercizi.in-linea {
+  position: static;
+  margin: 0;
+  max-height: 40dvh;
+  box-shadow: none;
+}
